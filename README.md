@@ -14,7 +14,7 @@ End-to-end UI test automation for [SauceDemo](https://www.saucedemo.com), a demo
 
 ## Test coverage
 
-**8 tests** across two feature files.
+**9 tests** across three files: 8 regression tests and 1 known-bug test.
 
 ### Login – `tests/ui/login.spec.ts`
 
@@ -43,15 +43,27 @@ A single end-to-end test that goes from login to order confirmation:
 
 The price is captured once and compared across the inventory, cart and overview pages to detect inconsistencies between screens.
 
+### Known bugs – `tests/ui/known-bugs.spec.ts`
+
+| Bug | Scenario | Bug report |
+| --- | -------- | ---------- |
+| BUG-001 | `problem_user` types a last name at checkout and it ends up in First Name | [BUG-001](docs/bug-reports/BUG-001-checkout-last-name-overwrites-first-name.md) |
+
+Each test asserts the **expected** behavior and is marked with `test.fail()`, so it shows as "expected to fail" and the pipeline stays green. If the bug gets fixed, the test starts passing, Playwright flags it, and that is the signal to remove `test.fail()` and close the report.
+
 ## Project structure
 
 ```
 .
 ├── .github/workflows/playwright.yml   # CI pipeline
+├── pages/                             # Page Objects (one class per page)
 ├── tests/
 │   └── ui/
 │       ├── login.spec.ts              # Authentication scenarios
-│       └── checkout.spec.ts           # End-to-end purchase flow
+│       ├── checkout.spec.ts           # End-to-end purchase flow
+│       └── known-bugs.spec.ts         # Known bugs, marked with test.fail()
+├── docs/
+│   └── bug-reports/                   # Bug reports with screenshots
 ├── playwright.config.ts               # Base URL, test id attribute, browsers, retries
 ├── .gitattributes                     # Line ending normalization (LF)
 └── tsconfig.json
@@ -96,9 +108,17 @@ The pipeline:
 5. Uploads the HTML report as the `playwright-report` artifact, kept for 30 days
 6. On `main`, publishes the same report to [GitHub Pages](https://matibarluenga.github.io/saucedemo-playwright-ci/), so the latest results can be viewed without downloading anything
 
+## Known issues / Bug reports
+
+Bugs found while testing SauceDemo, documented with steps, expected vs actual result and screenshots, and each linked to an automated test that reproduces it.
+
+- [BUG-001 – Checkout: text entered in Last Name appears in First Name](docs/bug-reports/BUG-001-checkout-last-name-overwrites-first-name.md) (`problem_user`, severity high)
+
+SauceDemo plants these defects on purpose in some test accounts. They are documented here as work samples.
+
 ## Roadmap
 
-- [ ] Refactor to the Page Object Model
+- [x] Refactor to the Page Object Model
 - [ ] Data-driven tests for the negative login scenarios
 - [ ] Cross-browser execution (Firefox and WebKit)
 - [ ] Environment variables for credentials with dotenv
