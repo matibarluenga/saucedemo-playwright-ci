@@ -44,7 +44,7 @@ test("e2e purchase flow: login, add to cart and complete checkout", async ({
   await cartPage.checkout();
   await expect(page).toHaveURL("/checkout-step-one.html");
   await expect(checkoutInfoPage.title).toContainText("Checkout");
-  await checkoutInfoPage.fillInfo("Testname", "Testlastname", "1234");
+  await checkoutInfoPage.fillInfo("Testname", "Testlastname", "");
   await checkoutInfoPage.continue();
 
   // checkout step 2: overview
