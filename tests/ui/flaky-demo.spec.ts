@@ -27,6 +27,5 @@ test("flaky demo: inventory title is visible after login", async ({ page }) => {
   await loginPage.goto();
   await loginPage.login("standard_user", "secret_sauce");
   await expect(page).toHaveURL("/inventory.html");
-
-  expect(inventoryPage.title).toBeVisible();
+  await expect(inventoryPage.title).toBeVisible();
 });
