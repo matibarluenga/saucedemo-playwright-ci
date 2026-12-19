@@ -14,7 +14,7 @@ End-to-end UI test automation for [SauceDemo](https://www.saucedemo.com), a demo
 
 ## Test coverage
 
-**9 tests** across three files: 8 regression tests and 1 known-bug test.
+**10 tests** across four files: 8 regression tests, 1 known-bug test and 1 flaky-test case study.
 
 ### Login – `tests/ui/login.spec.ts`
 
@@ -51,6 +51,12 @@ The price is captured once and compared across the inventory, cart and overview 
 
 Each test asserts the **expected** behavior and is marked with `test.fail()`, so it shows as "expected to fail" and the pipeline stays green. If the bug gets fixed, the test starts passing, Playwright flags it, and that is the signal to remove `test.fail()` and close the report.
 
+### Flaky test case study – `tests/ui/flaky-demo.spec.ts`
+
+A test that was flaky on purpose, diagnosed with the trace viewer and fixed: it checked the inventory title with `isVisible()`, which does not wait, while the title appeared late in about half of the runs. The fix replaces it with the web-first assertion `toBeVisible()`, verified with 20 runs in a row and no retries.
+
+The full write-up (symptom, trace, root cause, fix and verification) is in [FLAKY-001](docs/flaky-tests/FLAKY-001-inventory-title-checked-too-early.md). The commit history shows the broken test and the fix as separate commits.
+
 ## Project structure
 
 ```
@@ -61,9 +67,11 @@ Each test asserts the **expected** behavior and is marked with `test.fail()`, so
 │   └── ui/
 │       ├── login.spec.ts              # Authentication scenarios
 │       ├── checkout.spec.ts           # End-to-end purchase flow
-│       └── known-bugs.spec.ts         # Known bugs, marked with test.fail()
+│       ├── known-bugs.spec.ts         # Known bugs, marked with test.fail()
+│       └── flaky-demo.spec.ts         # Flaky test case study (fixed)
 ├── docs/
-│   └── bug-reports/                   # Bug reports with screenshots
+│   ├── bug-reports/                   # Bug reports with screenshots
+│   └── flaky-tests/                   # Flaky test write-ups
 ├── playwright.config.ts               # Base URL, test id attribute, browsers, retries
 ├── .gitattributes                     # Line ending normalization (LF)
 └── tsconfig.json
@@ -75,6 +83,7 @@ Tests are grouped by type in folders (`ui/`) and by feature in files (`<feature>
 
 - **Locators:** elements are located with `getByTestId`, mapped to SauceDemo's `data-test` attributes in `playwright.config.ts`. A CSS class is used only where the site does not expose a `data-test` attribute (the cart item container).
 - **Assertions:** negative login tests assert that the user stays on the login page and that the exact error message is displayed. The error message is the assertion that proves the login was rejected.
+- **Waiting:** assertions use web-first matchers such as `toBeVisible()` and `toHaveText()`, which retry until the page is ready. There are no fixed waits (`waitForTimeout`). See [FLAKY-001](docs/flaky-tests/FLAKY-001-inventory-title-checked-too-early.md) for what goes wrong otherwise.
 - **Isolation:** each test runs in a fresh browser context, so tests do not share session or cart state and can run in any order.
 
 ## Running locally
