@@ -18,47 +18,55 @@ test("e2e purchase flow: login, add to cart and complete checkout", async ({
   const checkoutOverviewPage = new CheckoutOverviewPage(page);
   const checkoutCompletePage = new CheckoutCompletePage(page);
 
-  // login
-  await loginPage.goto();
-  await loginPage.login("standard_user", "secret_sauce");
-  await expect(page).toHaveURL("/inventory.html");
-  await expect(inventoryPage.title).toHaveText("Products");
+  await test.step("Login as standard_user", async () => {
+    await loginPage.goto();
+    await loginPage.login("standard_user", "secret_sauce");
+    await expect(page).toHaveURL("/inventory.html");
+    await expect(inventoryPage.title).toHaveText("Products");
+  });
 
-  // fresh browser context → cart starts empty
-  await expect(inventoryPage.cartBadge).toHaveCount(0);
+  const price = await test.step("Add product to cart", async () => {
+    // fresh browser context → cart starts empty
+    await expect(inventoryPage.cartBadge).toHaveCount(0);
 
-  // remember the price and add the product to the cart
-  const price = await inventoryPage.getPrice(PRODUCT);
-  await inventoryPage.addToCart(PRODUCT);
-  await expect(inventoryPage.removeButton(PRODUCT)).toBeVisible();
-  await expect(inventoryPage.cartBadge).toHaveText("1");
+    // remember the price so later steps can compare it
+    const price = await inventoryPage.getPrice(PRODUCT);
+    await inventoryPage.addToCart(PRODUCT);
+    await expect(inventoryPage.removeButton(PRODUCT)).toBeVisible();
+    await expect(inventoryPage.cartBadge).toHaveText("1");
+    return price;
+  });
 
-  // cart: product is there and its price matches the inventory
-  await inventoryPage.goToCart();
-  await expect(page).toHaveURL("/cart.html");
-  await expect(cartPage.title).toHaveText("Your Cart");
-  await expect(cartPage.item(PRODUCT)).toBeVisible();
-  await expect(cartPage.itemPrice(PRODUCT)).toHaveText(price);
+  await test.step("Verify product and price in cart", async () => {
+    await inventoryPage.goToCart();
+    await expect(page).toHaveURL("/cart.html");
+    await expect(cartPage.title).toHaveText("Your Cart");
+    await expect(cartPage.item(PRODUCT)).toBeVisible();
+    await expect(cartPage.itemPrice(PRODUCT)).toHaveText(price);
+  });
 
-  // checkout step 1: customer info
-  await cartPage.checkout();
-  await expect(page).toHaveURL("/checkout-step-one.html");
-  await expect(checkoutInfoPage.title).toContainText("Checkout");
-  await checkoutInfoPage.fillInfo("Testname", "Testlastname", "1234");
-  await checkoutInfoPage.continue();
+  await test.step("Fill customer info (checkout step 1)", async () => {
+    await cartPage.checkout();
+    await expect(page).toHaveURL("/checkout-step-one.html");
+    await expect(checkoutInfoPage.title).toContainText("Checkout");
+    await checkoutInfoPage.fillInfo("Testname", "Testlastname", "1234");
+    await checkoutInfoPage.continue();
+  });
 
-  // checkout step 2: overview
-  await expect(page).toHaveURL("/checkout-step-two.html");
-  await expect(checkoutOverviewPage.itemPrice(PRODUCT)).toHaveText(price);
-  await expect(checkoutOverviewPage.paymentInfoLabel).toBeVisible();
-  await expect(checkoutOverviewPage.shippingInfoLabel).toBeVisible();
-  await expect(checkoutOverviewPage.totalLabel).toBeVisible();
-  await expect(checkoutOverviewPage.subtotalLabel).toContainText(price);
+  await test.step("Verify order overview (checkout step 2)", async () => {
+    await expect(page).toHaveURL("/checkout-step-two.html");
+    await expect(checkoutOverviewPage.itemPrice(PRODUCT)).toHaveText(price);
+    await expect(checkoutOverviewPage.paymentInfoLabel).toBeVisible();
+    await expect(checkoutOverviewPage.shippingInfoLabel).toBeVisible();
+    await expect(checkoutOverviewPage.totalLabel).toBeVisible();
+    await expect(checkoutOverviewPage.subtotalLabel).toContainText(price);
+  });
 
-  // finish and verify confirmation
-  await checkoutOverviewPage.finish();
-  await expect(page).toHaveURL("/checkout-complete.html");
-  await expect(checkoutCompletePage.completeHeader).toHaveText(
-    "Thank you for your order!",
-  );
+  await test.step("Finish order and verify confirmation", async () => {
+    await checkoutOverviewPage.finish();
+    await expect(page).toHaveURL("/checkout-complete.html");
+    await expect(checkoutCompletePage.completeHeader).toHaveText(
+      "Thank you for your order!",
+    );
+  });
 });
