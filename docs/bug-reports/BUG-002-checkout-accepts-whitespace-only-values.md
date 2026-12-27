@@ -7,6 +7,7 @@
 | **Priority**        | Medium                                                                                            |
 | **Reproducibility** | Always                                                                                            |
 | **Automated test**  | Not written yet (planned in [`specs/checkout.md`](../../specs/checkout.md), scenarios 1.7 to 1.9) |
+| **Business rules**  | [BR-01](../business-rules.md), [BR-02](../business-rules.md)                                      |
 
 ## Environment
 

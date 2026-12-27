@@ -4,12 +4,7 @@
 
 Scope: the checkout required fields and order totals of https://www.saucedemo.com. Login, sorting, cart management, order completion and other areas are out of scope and appear only as setup.
 
-Business rules (source of truth for expected results):
-- First name, last name and postal code are required.
-- A whitespace-only value counts as empty in first name, last name and postal code.
-- Item total = sum of the item prices.
-- Tax = 8% of the item total, rounded to cents.
-- Total = item total + tax.
+Business rules (source of truth for expected results): see [docs/business-rules.md](../docs/business-rules.md). This plan covers BR-01 to BR-05.
 
 Starting state for every scenario: a fresh browser session after tests/seed.spec.ts (logged in as standard_user, on /inventory.html, cart empty). Each scenario is independent.
 

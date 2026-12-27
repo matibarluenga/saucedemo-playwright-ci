@@ -2,13 +2,14 @@
 
 > **Note:** SauceDemo plants this defect on purpose for the `problem_user` account so testers can practice. It is documented here as an example of how I write bug reports, not as a defect reported to Sauce Labs.
 
-| Field           | Value                                                          |
-| --------------- | -------------------------------------------------------------- |
-| **Status**      | Open (known issue, covered by an automated test)               |
-| **Severity**    | High: the checkout cannot be completed                         |
-| **Priority**    | TBD (suggested: high)                                          |
-| **Reproducibility** | Always                                                     |
-| **Automated test**  | [`tests/ui/known-bugs.spec.ts`](../../tests/ui/known-bugs.spec.ts) |
+| Field               | Value                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Status**          | Open (known issue, covered by an automated test)                                                                       |
+| **Severity**        | High: the checkout cannot be completed                                                                                 |
+| **Priority**        | TBD (suggested: high)                                                                                                  |
+| **Reproducibility** | Always                                                                                                                 |
+| **Automated test**  | [`tests/ui/known-bugs.spec.ts`](../../tests/ui/known-bugs.spec.ts)                                                     |
+| **Business rules**  | No rule covers this directly. Related: [BR-01](../business-rules.md) (last name is required, but it cannot be entered) |
 
 ## Environment
 
