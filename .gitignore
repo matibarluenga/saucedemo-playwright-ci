@@ -9,3 +9,7 @@ node_modules/
 
 # Local notes (symlink to a file outside the repo)
 Step by step.txt
+
+# Claude Code and Playwright MCP local files
+.claude/settings.local.json
+.playwright-mcp/
