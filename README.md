@@ -14,7 +14,7 @@ End-to-end UI test automation for [SauceDemo](https://www.saucedemo.com), a demo
 
 ## Test coverage
 
-**10 tests** across four files: 8 regression tests, 1 known-bug test and 1 flaky-test case study.
+**11 tests**: 9 regression tests, 1 known-bug test and 1 flaky-test case study. Playwright reports 12 because it also counts `tests/seed.spec.ts`, a setup test used by the AI agents.
 
 ### Login – `tests/ui/login.spec.ts`
 
@@ -57,21 +57,48 @@ A test that was flaky on purpose, diagnosed with the trace viewer and fixed: it 
 
 The full write-up (symptom, trace, root cause, fix and verification) is in [FLAKY-001](docs/flaky-tests/FLAKY-001-inventory-title-checked-too-early.md). The commit history shows the broken test and the fix as separate commits.
 
+### Checkout validations – `tests/ui/ai-agents/`
+
+| Scenario           | Expected result                                                       |
+| ------------------ | --------------------------------------------------------------------- |
+| Missing first name | Stays on the information page with "Error: First Name is required"    |
+
+This is the first of the 9 tests in the [checkout test plan](specs/checkout.md). See [AI-assisted workflow](#ai-assisted-workflow).
+
+## AI-assisted workflow
+
+I used [Playwright Test Agents](https://playwright.dev/docs/test-agents) with Claude Code to practice AI-assisted testing on the checkout. The agents propose, and I set the rules, review and decide.
+
+| Step      | What the AI did                                  | What I did                                                                                            |
+| --------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Plan      | The planner explored the app and drafted a plan  | Defined the [business rules](docs/business-rules.md), split combined tests and corrected an assumption |
+| Generate  | The generator wrote the first test               | Reviewed the code and changed the expected message to confirm that the test can fail                  |
+| Heal      | The healer proposed a fix for a failing test     | Checked the cause of the failure before accepting the change                                          |
+| Report    | Drafted the bug reports, using a `bug-report` skill for BUG-003 | Reproduced each bug manually and set severity and priority                             |
+
+Current status, open bugs and risks are in the [checkout test summary](docs/test-reports/checkout-summary.md).
+
 ## Project structure
 
 ```
 .
 ├── .github/workflows/playwright.yml   # CI pipeline
 ├── pages/                             # Page Objects (one class per page)
+├── specs/                             # Test plans
 ├── tests/
+│   ├── seed.spec.ts                   # Starting point for the AI agents
 │   └── ui/
+│       ├── ai-agents/                 # Tests generated with AI agents and reviewed
 │       ├── login.spec.ts              # Authentication scenarios
 │       ├── checkout.spec.ts           # End-to-end purchase flow
 │       ├── known-bugs.spec.ts         # Known bugs, marked with test.fail()
 │       └── flaky-demo.spec.ts         # Flaky test case study (fixed)
 ├── docs/
+│   ├── business-rules.md              # Rules used as expected results
 │   ├── bug-reports/                   # Bug reports with screenshots
+│   ├── test-reports/                  # Test summaries
 │   └── flaky-tests/                   # Flaky test write-ups
+├── .claude/                           # AI agents and bug-report skill
 ├── playwright.config.ts               # Base URL, test id attribute, browsers, retries
 ├── .gitattributes                     # Line ending normalization (LF)
 └── tsconfig.json
@@ -119,15 +146,18 @@ The pipeline:
 
 ## Known issues / Bug reports
 
-Bugs found while testing SauceDemo, documented with steps, expected vs actual result and screenshots, and each linked to an automated test that reproduces it.
+Bugs found while testing SauceDemo, documented with steps, expected vs actual result and screenshots.
 
-- [BUG-001 – Checkout: text entered in Last Name appears in First Name](docs/bug-reports/BUG-001-checkout-last-name-overwrites-first-name.md) (`problem_user`, severity high)
+- [BUG-001 – Checkout: text entered in Last Name appears in First Name](docs/bug-reports/BUG-001-checkout-last-name-overwrites-first-name.md) (`problem_user`, severity high, covered by an automated test)
+- [BUG-002 – Checkout: whitespace-only values are accepted in required fields](docs/bug-reports/BUG-002-checkout-accepts-whitespace-only-values.md) (`standard_user`, severity medium)
+- [BUG-003 – Checkout: an order can be completed with an empty cart](docs/bug-reports/BUG-003-checkout-can-be-completed-with-empty-cart.md) (`standard_user`, severity medium)
 
-SauceDemo plants these defects on purpose in some test accounts. They are documented here as work samples.
+SauceDemo plants BUG-001 on purpose for `problem_user`. BUG-002 and BUG-003 break [rules I defined for practice](docs/business-rules.md), not official SauceDemo requirements. All of them are documented here as work samples.
 
 ## Roadmap
 
 - [x] Refactor to the Page Object Model
+- [ ] Automate the remaining 8 tests of the checkout plan
 - [ ] Data-driven tests for the negative login scenarios
 - [ ] Cross-browser execution (Firefox and WebKit)
 - [ ] Environment variables for credentials with dotenv
